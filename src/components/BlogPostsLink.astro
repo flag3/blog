@@ -13,39 +13,34 @@ const { heading, posts } = Astro.props
 
 <div class="blog-posts-link">
   <h2>{heading}</h2>
-  {
-    posts.length === 0 ? (
-      <NoContents contents={posts} />
-    ) : (
-      <ul>
-        {posts.map((post: Post) => (
-          <li>
-            <a
-              href={getPostLink(post.Slug)}
-              title={`${post.Icon?.Emoji || ''}${post.Title}`}
-            >
-              {post.Icon && post.Icon.Type === 'emoji' ? (
-                <>
-                  <span>{post.Icon.Emoji}</span>
-                  {post.Title}
-                </>
-              ) : post.Icon && post.Icon.Type === 'external' ? (
-                <>
-                  <img
-                    src={post.Icon.Url}
-                    alt="Post title icon in a link list"
-                  />
-                  {post.Title}
-                </>
-              ) : (
-                post.Title
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {posts.length === 0 ? (
+    <NoContents contents={posts} />
+  ) : (
+    <ul>
+      {posts.map((post: Post) => (
+        <li>
+          <a
+            href={getPostLink(post.Slug)}
+            title={`${post.Icon?.Emoji || ''}${post.Title}`}
+          >
+            {post.Icon && post.Icon.Type === 'emoji' ? (
+              <>
+                <span>{post.Icon.Emoji}</span>
+                {post.Title}
+              </>
+            ) : post.Icon && post.Icon.Type === 'external' ? (
+              <>
+                <img src={post.Icon.Url} alt="Post title icon in a link list" />
+                {post.Title}
+              </>
+            ) : (
+              post.Title
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
 </div>
 
 <style>

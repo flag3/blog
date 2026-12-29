@@ -1,8 +1,11 @@
 ---
-import { Icon } from 'astro-icon/components';
+import { Icon } from 'astro-icon/components'
 ---
 
-<button class="search-button open-search-modal" type="button"><Icon name="octicon:search-24" /><span>Search</span></button>
+<button class="search-button open-search-modal" type="button">
+  <Icon name="octicon:search-24" />
+  <span>Search</span>
+</button>
 
 <style>
   .search-button {
@@ -26,7 +29,7 @@ import { Icon } from 'astro-icon/components';
     height: 20px;
     margin-right: 0.2rem;
   }
-  [astro-icon="octicon:search-24"] {
+  [astro-icon='octicon:search-24'] {
     color: var(--fg);
   }
 </style>

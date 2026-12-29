@@ -11,10 +11,10 @@ import PostTitle from '../../../components/PostTitle.astro'
 import ReadMoreLink from '../../../components/ReadMoreLink.astro'
 import Layout from '../../../layouts/Layout.astro'
 import {
-getAllTags,
-getNumberOfPages,
-getPostsByPage,
-getRankedPosts,
+  getAllTags,
+  getNumberOfPages,
+  getPostsByPage,
+  getRankedPosts,
 } from '../../../lib/notion/client.ts'
 import styles from '../../../styles/blog.module.css'
 
@@ -41,25 +41,25 @@ const [posts, rankedPosts, tags, numberOfPages] = await Promise.all([
 <Layout title={`Posts ${page}/${numberOfPages}`} path={`/posts/page/${page}`}>
   <div slot="main" class={styles.main}>
     <header>
-      <div class="page-container">{page}/{numberOfPages}</div>
+      <div class="page-container">
+        {page}/{numberOfPages}
+      </div>
     </header>
 
-    {
-      posts.length === 0 ? (
-        <NoContents contents={posts} />
-      ) : (
-        posts.map((post) => (
-          <div class={styles.post} key={post.Slug}>
-            <PostDate post={post} />
-            <PostTags post={post} />
-            <PostTitle post={post} />
-            <PostFeaturedImage post={post} />
-            <PostExcerpt post={post} />
-            <ReadMoreLink post={post} />
-          </div>
-        ))
-      )
-    }
+    {posts.length === 0 ? (
+      <NoContents contents={posts} />
+    ) : (
+      posts.map((post) => (
+        <div class={styles.post} key={post.Slug}>
+          <PostDate post={post} />
+          <PostTags post={post} />
+          <PostTitle post={post} />
+          <PostFeaturedImage post={post} />
+          <PostExcerpt post={post} />
+          <ReadMoreLink post={post} />
+        </div>
+      ))
+    )}
 
     <footer>
       <Pagination

@@ -14,21 +14,19 @@ const { heading, tags } = Astro.props
 
 <div class="blog-tags-link">
   <h2>{heading}</h2>
-  {
-    tags.length === 0 ? (
-      <NoContents contents={tags} />
-    ) : (
-      <ul>
-        {tags.map((tag: SelectProperty) => (
-          <li>
-            <a href={getTagLink(tag.name)} class={`tag ${tag.color}`}>
-              {tag.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {tags.length === 0 ? (
+    <NoContents contents={tags} />
+  ) : (
+    <ul>
+      {tags.map((tag: SelectProperty) => (
+        <li>
+          <a href={getTagLink(tag.name)} class={`tag ${tag.color}`}>
+            {tag.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
 </div>
 
 <style>

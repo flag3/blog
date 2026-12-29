@@ -17,37 +17,39 @@ if (pageId) {
 }
 ---
 
-{
-  post ? (
-    <a href={getPostLink(post.Slug)} class="link">
-      <>
-        <span class="icon">
-          {post.Icon && post.Icon.Type === 'emoji' ? (
-            post.Icon.Emoji
-          ) : post.Icon && post.Icon.Type === 'external' ? (
-            <img
-              src={post.Icon.Url}
-              class="notion-icon"
-              alt="Post title icon in a page link"
-            />
-          ) : (
-            '📄'
-          )}
-          <img src={arrow.src} class="icon-link" alt="Arrow icon of a page link" />
-        </span>
-        <span class="text">{post.Title}</span>
-      </>
-    </a>
-  ) : (
-    <a class="link">
+{post ? (
+  <a href={getPostLink(post.Slug)} class="link">
+    <>
       <span class="icon">
-        🚫
-        <img src={arrow.src} class="icon-link" alt="Arrow icon of a page link" />
+        {post.Icon && post.Icon.Type === 'emoji' ? (
+          post.Icon.Emoji
+        ) : post.Icon && post.Icon.Type === 'external' ? (
+          <img
+            src={post.Icon.Url}
+            class="notion-icon"
+            alt="Post title icon in a page link"
+          />
+        ) : (
+          '📄'
+        )}
+        <img
+          src={arrow.src}
+          class="icon-link"
+          alt="Arrow icon of a page link"
+        />
       </span>
-      <span class="text not-found">Post not found</span>
-    </a>
-  )
-}
+      <span class="text">{post.Title}</span>
+    </>
+  </a>
+) : (
+  <a class="link">
+    <span class="icon">
+      🚫
+      <img src={arrow.src} class="icon-link" alt="Arrow icon of a page link" />
+    </span>
+    <span class="text not-found">Post not found</span>
+  </a>
+)}
 
 <style>
   a.link {

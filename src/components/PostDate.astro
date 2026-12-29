@@ -9,9 +9,7 @@ export interface Props {
 const { post } = Astro.props
 ---
 
-<div class="post-date">
-  {post.Date ? getDateStr(post.Date) : ''}
-</div>
+<div class="post-date">{post.Date ? getDateStr(post.Date) : ''}</div>
 
 <style>
   .post-date {

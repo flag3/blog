@@ -19,22 +19,20 @@ if (block.Image.External) {
 ---
 
 <figure class="image">
-  {
-    image && (
+  {image && (
+    <div>
       <div>
-        <div>
-          {ENABLE_LIGHTBOX ? (
-            <a data-fslightbox href={image} data-type="image">
-              <img src={image} alt="Image in a image block" loading="lazy" />
-            </a>
-          ) : (
+        {ENABLE_LIGHTBOX ? (
+          <a data-fslightbox href={image} data-type="image">
             <img src={image} alt="Image in a image block" loading="lazy" />
-          )}
-        </div>
-        <Caption richTexts={block.Image.Caption} />
+          </a>
+        ) : (
+          <img src={image} alt="Image in a image block" loading="lazy" />
+        )}
       </div>
-    )
-  }
+      <Caption richTexts={block.Image.Caption} />
+    </div>
+  )}
 </figure>
 
 <style>

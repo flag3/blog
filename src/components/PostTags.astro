@@ -12,20 +12,18 @@ const { post, enableLink = true } = Astro.props
 ---
 
 <div class="post-tags">
-  {
-    post.Tags &&
-      post.Tags.length > 0 &&
-      post.Tags.map((tag: SelectProperty) => {
-        if (enableLink) {
-          return (
-            <a href={getTagLink(tag.name)} class={`tag ${tag.color}`}>
-              {tag.name}
-            </a>
-          )
-        }
-        return <span class={`tag ${tag.color}`}>{tag.name}</span>
-      })
-  }
+  {post.Tags &&
+    post.Tags.length > 0 &&
+    post.Tags.map((tag: SelectProperty) => {
+      if (enableLink) {
+        return (
+          <a href={getTagLink(tag.name)} class={`tag ${tag.color}`}>
+            {tag.name}
+          </a>
+        )
+      }
+      return <span class={`tag ${tag.color}`}>{tag.name}</span>
+    })}
 </div>
 
 <style>

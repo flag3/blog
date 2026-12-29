@@ -14,34 +14,32 @@ const { block, headings } = Astro.props
 const id = buildHeadingId(block.Heading4)
 ---
 
-{
-  block.Heading4.IsToggleable ? (
-    <details class="toggle">
-      <summary>
-        <a href={`#${id}`} id={id}>
-          <h6>
-            {block.Heading4.RichTexts.map((richText: interfaces.RichText) => (
-              <RichText richText={richText} />
-            ))}
-          </h6>
-        </a>
-      </summary>
-      <div>
-        {block.Heading4.Children && (
-          <NotionBlocks blocks={block.Heading4.Children} headings={headings} />
-        )}
-      </div>
-    </details>
-  ) : (
-    <a href={`#${id}`} id={id}>
-      <h6>
-        {block.Heading4.RichTexts.map((richText: interfaces.RichText) => (
-          <RichText richText={richText} />
-        ))}
-      </h6>
-    </a>
-  )
-}
+{block.Heading4.IsToggleable ? (
+  <details class="toggle">
+    <summary>
+      <a href={`#${id}`} id={id}>
+        <h6>
+          {block.Heading4.RichTexts.map((richText: interfaces.RichText) => (
+            <RichText richText={richText} />
+          ))}
+        </h6>
+      </a>
+    </summary>
+    <div>
+      {block.Heading4.Children && (
+        <NotionBlocks blocks={block.Heading4.Children} headings={headings} />
+      )}
+    </div>
+  </details>
+) : (
+  <a href={`#${id}`} id={id}>
+    <h6>
+      {block.Heading4.RichTexts.map((richText: interfaces.RichText) => (
+        <RichText richText={richText} />
+      ))}
+    </h6>
+  </a>
+)}
 
 <style>
   h6 {

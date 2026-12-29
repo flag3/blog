@@ -38,48 +38,46 @@ try {
 }
 ---
 
-{
-  url && (
-    <>
-      {block.LinkPreview && isGitHubURL(new URL(block.LinkPreview.Url)) ? (
-        <GithubLinkPreview url={url} />
-      ) : isAmazonURL(url) ? (
-        <div class="no-metadata">
-          <a href={url.toString()}>{url.toString()}</a>
-        </div>
-      ) : (
-        <div class="bookmark">
-          <a href={url.toString()} target="_blank" rel="noopener noreferrer">
+{url && (
+  <>
+    {block.LinkPreview && isGitHubURL(new URL(block.LinkPreview.Url)) ? (
+      <GithubLinkPreview url={url} />
+    ) : isAmazonURL(url) ? (
+      <div class="no-metadata">
+        <a href={url.toString()}>{url.toString()}</a>
+      </div>
+    ) : (
+      <div class="bookmark">
+        <a href={url.toString()} target="_blank" rel="noopener noreferrer">
+          <div>
+            <div>{metadata && metadata.title}</div>
+            <div>{metadata && metadata.description}</div>
             <div>
-              <div>{metadata && metadata.title}</div>
-              <div>{metadata && metadata.description}</div>
               <div>
-                <div>
-                  <img
-                    src={`https://www.google.com/s2/favicons?domain=${url.hostname}`}
-                    alt="Favicon of the bookmark site"
-                    loading="lazy"
-                  />
-                </div>
-                <div>{url.origin}</div>
-              </div>
-            </div>
-            <div>
-              {metadata && metadata.image && (
                 <img
-                  src={metadata.image}
-                  alt="Site image of the bookmark"
+                  src={`https://www.google.com/s2/favicons?domain=${url.hostname}`}
+                  alt="Favicon of the bookmark site"
                   loading="lazy"
                 />
-              )}
+              </div>
+              <div>{url.origin}</div>
             </div>
-          </a>
-          <Caption richTexts={block.Bookmark?.Caption ?? []} />
-        </div>
-      )}
-    </>
-  )
-}
+          </div>
+          <div>
+            {metadata && metadata.image && (
+              <img
+                src={metadata.image}
+                alt="Site image of the bookmark"
+                loading="lazy"
+              />
+            )}
+          </div>
+        </a>
+        <Caption richTexts={block.Bookmark?.Caption ?? []} />
+      </div>
+    )}
+  </>
+)}
 
 <style>
   .no-metadata > a {

@@ -12,14 +12,16 @@ const videoId = url.pathname.split('/')[3]
     class="tiktok-embed"
     cite={url.toString()}
     data-video-id={videoId}
-    style="min-width: 325px;"
+    style="min-width: 325px"
   >
     <section>
       <a
         target="_blank"
         title={user}
-        href="https://www.tiktok.com/{user}?refer=embed">{user}</a
+        href="https://www.tiktok.com/{user}?refer=embed"
       >
+        {user}
+      </a>
     </section>
   </blockquote>
 </div>

@@ -21,21 +21,19 @@ const filename = decodeURIComponent(url.pathname.split('/').slice(-1)[0])
 
 <div class="file">
   <div>
-    {
-      url && (
-        <a
-          href={block.File.External ? url.String() : filePath(url)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img
-            src="https://www.notion.so/icons/document_gray.svg"
-            alt="File icon in a file block"
-          />{' '}
-          {filename}
-        </a>
-      )
-    }
+    {url && (
+      <a
+        href={block.File.External ? url.String() : filePath(url)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="https://www.notion.so/icons/document_gray.svg"
+          alt="File icon in a file block"
+        />{' '}
+        {filename}
+      </a>
+    )}
   </div>
   <Caption richTexts={block.File.Caption} />
 </div>

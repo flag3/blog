@@ -18,13 +18,11 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
 }
 ---
 
-{
-  image && (
-    <div class="post-featured-image">
-      <img src={image} alt="Featured image of the post" />
-    </div>
-  )
-}
+{image && (
+  <div class="post-featured-image">
+    <img src={image} alt="Featured image of the post" />
+  </div>
+)}
 
 <style>
   .post-featured-image {

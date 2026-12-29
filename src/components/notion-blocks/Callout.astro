@@ -13,28 +13,22 @@ const { block, headings } = Astro.props
 ---
 
 <div class={`callout ${snakeToKebab(block.Callout.Color)}`}>
-  {
-    block.Callout.Icon && (
-      <div class="icon">
-        {block.Callout.Icon.Type === 'emoji' ? (
-          block.Callout.Icon.Emoji
-        ) : block.Callout.Icon.Type === 'external' ? (
-          <img src={block.Callout.Icon.Url} alt="Icon in a callout block" />
-        ) : null}
-      </div>
-    )
-  }
+  {block.Callout.Icon && (
+    <div class="icon">
+      {block.Callout.Icon.Type === 'emoji' ? (
+        block.Callout.Icon.Emoji
+      ) : block.Callout.Icon.Type === 'external' ? (
+        <img src={block.Callout.Icon.Url} alt="Icon in a callout block" />
+      ) : null}
+    </div>
+  )}
   <div>
-    {
-      block.Callout.RichTexts.map((richText: interfaces.RichText) => (
-        <RichText richText={richText} />
-      ))
-    }
-    {
-      block.Callout.Children && (
-        <NotionBlocks blocks={block.Callout.Children} headings={headings} />
-      )
-    }
+    {block.Callout.RichTexts.map((richText: interfaces.RichText) => (
+      <RichText richText={richText} />
+    ))}
+    {block.Callout.Children && (
+      <NotionBlocks blocks={block.Callout.Children} headings={headings} />
+    )}
   </div>
 </div>
 
