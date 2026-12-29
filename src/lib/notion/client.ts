@@ -459,23 +459,20 @@ export async function downloadFile(url: URL) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
-  let res!: Response
-  try {
-    res = await fetch(url.toString(), {
-      method: 'GET',
-      signal: controller.signal,
-    })
-    clearTimeout(timeoutId)
+  // Let errors propagate so the build fails instead of publishing broken images.
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    signal: controller.signal,
+  })
+  clearTimeout(timeoutId)
 
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`)
-    }
+  if (!res.ok) {
+    // Leave out the query string: it holds the URL's signature.
+    throw new Error(`HTTP error! status: ${res.status} (${url.pathname})`)
+  }
 
-    if (!res.body) {
-      throw new Error('Response body is null')
-    }
-  } catch {
-    return
+  if (!res.body) {
+    throw new Error(`Response body is null (${url.pathname})`)
   }
 
   const baseDir = path.resolve('./public/notion')
@@ -504,12 +501,7 @@ export async function downloadFile(url: URL) {
   if (res.headers.get('content-type') === 'image/jpeg') {
     stream = stream.pipe(rotate)
   }
-  try {
-    return await pipeline(stream, new ExifTransformer(), writeStream)
-  } catch {
-    writeStream.end()
-    return
-  }
+  return pipeline(stream, new ExifTransformer(), writeStream)
 }
 
 export async function getDatabase(): Promise<Database> {

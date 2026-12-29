@@ -2,7 +2,6 @@
 dist/
 .output/
 .astro/
-.nx/
 
 # dependencies
 node_modules/

@@ -4,13 +4,7 @@ import { defineConfig } from 'oxlint'
 export default defineConfig({
   extends: [nkzw],
   env: nkzw.env,
-  ignorePatterns: [
-    '**/*.astro',
-    'dist/**',
-    '.astro/**',
-    'node_modules/**',
-    '.nx/**',
-  ],
+  ignorePatterns: ['**/*.astro', 'dist/**', '.astro/**', 'node_modules/**'],
   overrides: [
     {
       files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],

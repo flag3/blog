@@ -1,4 +1,5 @@
 import { exec } from 'node:child_process';
+import fs from 'node:fs';
 import { Client } from '@notionhq/client';
 import cliProgress from 'cli-progress';
 import { PromisePool } from '@supercharge/promise-pool';
@@ -74,6 +75,31 @@ const pages = await getAllPages();
 
 const concurrency = Number.parseInt(process.env.CACHE_CONCURRENCY || '1', 10);
 
+const BLOCK_ID = /^(?:[\da-f]{32}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i;
+for (const page of pages) {
+  if (
+    !BLOCK_ID.test(page.id) ||
+    !Number.isFinite(Date.parse(page.last_edited_time))
+  ) {
+    throw new Error('Notion returned an invalid page ID or last edited time');
+  }
+}
+
+fs.mkdirSync('tmp', { recursive: true });
+const pageIds = new Set(pages.map((page) => page.id));
+for (const entry of fs.readdirSync('tmp', { withFileTypes: true })) {
+  if (
+    (entry.isDirectory() &&
+      BLOCK_ID.test(entry.name) &&
+      !pageIds.has(entry.name)) ||
+    (entry.isFile() &&
+      entry.name.endsWith('.json') &&
+      BLOCK_ID.test(entry.name.slice(0, -5)))
+  ) {
+    fs.rmSync(`tmp/${entry.name}`, { recursive: true, force: true });
+  }
+}
+
 const progressBar = new cliProgress.SingleBar(
   { stopOnComplete: true },
   cliProgress.Presets.shades_classic
@@ -83,9 +109,12 @@ progressBar.start(pages.length, 0);
 const errors = [];
 await PromisePool.withConcurrency(concurrency)
   .for(pages)
+  .handleError((error) => {
+    throw error;
+  })
   .process(async (page) => {
     return new Promise((resolve) => {
-      const command = `NX_BRANCH=main npx nx run astro-notion-blog:_fetch-notion-blocks --pageId=${page.id} --lastEditedTime=${page.last_edited_time}`;
+      const command = `node scripts/retrieve-block-children.mjs --pageId=${page.id} --lastEditedTime='${page.last_edited_time.replaceAll("'", String.raw`'\''`)}'`;
       const options = { timeout: 60_000 };
 
       exec(command, options, (err) => {
