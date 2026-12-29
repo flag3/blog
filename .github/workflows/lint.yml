@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    name: ESLint
+    name: Oxlint
     runs-on: ubuntu-latest
 
     steps:

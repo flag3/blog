@@ -124,7 +124,7 @@ export async function getAllPosts(): Promise<Post[]> {
       async (bail) => {
         try {
           return (await client.dataSources.query(
-            params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+            params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
           )) as responses.QueryDataSourceResponse
         } catch (error: unknown) {
           if (error instanceof APIResponseError) {
@@ -315,7 +315,7 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
         async (bail) => {
           try {
             return (await client.blocks.children.list(
-              params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+              params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
@@ -417,7 +417,7 @@ export async function getBlock(blockId: string): Promise<Block> {
     async (bail) => {
       try {
         return (await client.blocks.retrieve(
-          params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+          params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
         )) as responses.RetrieveBlockResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
@@ -499,7 +499,7 @@ export async function downloadFile(url: URL) {
   const writeStream = createWriteStream(filepath)
   const rotate = sharp().rotate()
 
-  let stream = Readable.fromWeb(res.body as any) // eslint-disable-line @typescript-eslint/no-explicit-any
+  let stream = Readable.fromWeb(res.body as any) // oxlint-disable-line @typescript-eslint/no-explicit-any
 
   if (res.headers.get('content-type') === 'image/jpeg') {
     stream = stream.pipe(rotate)
@@ -526,7 +526,7 @@ export async function getDatabase(): Promise<Database> {
     async (bail) => {
       try {
         return (await client.databases.retrieve(
-          params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+          params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
         )) as responses.RetrieveDatabaseResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
@@ -599,7 +599,7 @@ export async function _getDataSource(
     async (bail) => {
       try {
         return (await client.dataSources.retrieve(
-          params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+          params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
         )) as responses.RetrieveDataSourceResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
@@ -927,7 +927,7 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
         async (bail) => {
           try {
             return (await client.blocks.children.list(
-              params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+              params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
@@ -993,7 +993,7 @@ async function _getColumns(blockId: string): Promise<Column[]> {
         async (bail) => {
           try {
             return (await client.blocks.children.list(
-              params as any // eslint-disable-line @typescript-eslint/no-explicit-any
+              params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {

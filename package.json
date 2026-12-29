@@ -10,8 +10,8 @@
     "build:cached": "pnpm run cache:fetch && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "cache:fetch": "node scripts/blog-contents-cache.cjs",
     "cache:purge": "nx reset && rm -rf tmp/*",
@@ -21,7 +21,6 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.19",
-    "@eslint/eslintrc": "^3.3.7",
     "@iconify-json/octicon": "^1.2.40",
     "@notionhq/client": "^5.31.1",
     "@supercharge/promise-pool": "^3.3.0",
@@ -42,7 +41,6 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@nrwl/nx-cloud": "^19.1.5",
     "@types/async-retry": "^1.4.9",
     "@types/js-base64": "^3.3.1",
@@ -52,15 +50,10 @@
     "@types/metascraper-image": "^5.42.0",
     "@types/metascraper-title": "^5.42.0",
     "@types/prismjs": "^1.26.6",
-    "@typescript-eslint/eslint-plugin": "^8.73.0",
-    "@typescript-eslint/parser": "^8.73.0",
-    "@typescript-eslint/typescript-estree": "^8.73.0",
     "cli-progress": "^3.12.0",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
     "nx": "^24.0.6",
     "oxfmt": "^0.85.0",
-    "typescript-eslint": "^8.73.0"
+    "oxlint": "^1.97.0"
   },
   "nx": {
     "targets": {
