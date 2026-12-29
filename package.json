@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.19",
     "@iconify-json/octicon": "^1.2.40",
     "@notionhq/client": "^5.31.1",
@@ -35,8 +34,6 @@
     "metascraper-image": "^5.58.7",
     "metascraper-title": "^5.58.7",
     "prismjs": "^1.30.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3"
   },
@@ -44,7 +41,6 @@
     "@nkzw/oxlint-config": "^4.2.1",
     "@nrwl/nx-cloud": "^19.1.5",
     "@types/async-retry": "^1.4.9",
-    "@types/js-base64": "^3.3.1",
     "@types/katex": "^0.16.8",
     "@types/metascraper": "^5.41.0",
     "@types/metascraper-description": "^5.42.0",

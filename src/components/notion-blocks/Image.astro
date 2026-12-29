@@ -1,5 +1,4 @@
 ---
-import { ENABLE_LIGHTBOX } from '../../server-constants.ts'
 import type * as interfaces from '../../lib/interfaces'
 import { filePath } from '../../lib/blog-helpers'
 import Caption from './Caption.astro'
@@ -23,13 +22,7 @@ if (imageBlock.External) {
   {image && (
     <div>
       <div>
-        {ENABLE_LIGHTBOX ? (
-          <a data-fslightbox href={image} data-type="image">
-            <img src={image} alt="Image in a image block" loading="lazy" />
-          </a>
-        ) : (
-          <img src={image} alt="Image in a image block" loading="lazy" />
-        )}
+        <img src={image} alt="Image in a image block" loading="lazy" />
       </div>
       <Caption richTexts={imageBlock.Caption} />
     </div>

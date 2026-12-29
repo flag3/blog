@@ -12,10 +12,5 @@
       }
     }
   ],
-  "ignorePatterns": [
-    "dist/**/*",
-    "tmp/**/*",
-    "public/scripts/fslightbox.js",
-    "pnpm-lock.yaml"
-  ]
+  "ignorePatterns": ["dist/**/*", "tmp/**/*", "pnpm-lock.yaml"]
 }

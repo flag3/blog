@@ -174,21 +174,6 @@ export async function getPosts(pageSize = 10): Promise<Array<Post>> {
   return allPosts.slice(0, pageSize)
 }
 
-export async function getRankedPosts(pageSize = 10): Promise<Array<Post>> {
-  const allPosts = await getAllPosts()
-  return allPosts
-    .filter((post) => !!post.Rank)
-    .sort((a, b) => {
-      if (a.Rank > b.Rank) {
-        return -1
-      } else if (a.Rank === b.Rank) {
-        return 0
-      }
-      return 1
-    })
-    .slice(0, pageSize)
-}
-
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   const allPosts = await getAllPosts()
   return allPosts.find((post) => post.Slug === slug) || null

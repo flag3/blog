@@ -10,7 +10,6 @@ export default defineConfig({
     '.astro/**',
     'node_modules/**',
     '.nx/**',
-    'public/scripts/**',
   ],
   overrides: [
     {

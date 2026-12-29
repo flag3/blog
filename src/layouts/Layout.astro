@@ -1,5 +1,5 @@
 ---
-import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX } from '../server-constants.ts'
+import { PUBLIC_GA_TRACKING_ID } from '../server-constants.ts'
 import { getDatabase } from '../lib/notion/client.ts'
 import { getNavLink, getStaticFilePath, filePath } from '../lib/blog-helpers.ts'
 import '../styles/syntax-coloring.css'
@@ -140,9 +140,6 @@ if (database.Icon && database.Icon.Type === 'file') {
     </div>
 
     <SearchModal />
-    {ENABLE_LIGHTBOX && (
-      <script src={getStaticFilePath('/scripts/fslightbox.js')} />
-    )}
   </body>
 </html>
 
