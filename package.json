@@ -7,12 +7,12 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "build:cached": "npm run cache:fetch && astro build",
+    "build:cached": "pnpm run cache:fetch && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "npx prettier --write .",
+    "format": "pnpm dlx prettier --write .",
     "cache:fetch": "node scripts/blog-contents-cache.cjs",
     "cache:purge": "nx reset && rm -rf tmp/*",
     "_fetch-notion-blocks": "node scripts/retrieve-block-children.cjs"
@@ -83,5 +83,12 @@
   "optionalDependencies": {
     "@nx/nx-linux-x64-gnu": "24.0.6",
     "@rollup/rollup-linux-x64-gnu": "^4.68.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.17.0",
+      "onFail": "download"
+    }
   }
 }
