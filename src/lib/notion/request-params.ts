@@ -9,7 +9,7 @@ export interface RetrieveDataSource {
 export interface QueryDataSource {
   data_source_id: string
   filter?: PropertyFilterObject | CompoundFilterObject
-  sorts?: PropertyValueSortObject[]
+  sorts?: Array<PropertyValueSortObject>
   page_size?: number
   start_cursor?: string
 }
@@ -35,8 +35,8 @@ export interface PropertyFilterObject {
 }
 
 export interface CompoundFilterObject {
-  and?: PropertyFilterObject[]
-  or?: PropertyFilterObject[]
+  and?: Array<PropertyFilterObject>
+  or?: Array<PropertyFilterObject>
 }
 
 export interface CheckboxFilterCondition {

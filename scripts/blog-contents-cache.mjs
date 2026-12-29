@@ -1,7 +1,7 @@
-const { exec } = require('child_process');
-const { Client } = require('@notionhq/client');
-const cliProgress = require('cli-progress');
-const { PromisePool } = require('@supercharge/promise-pool');
+import { exec } from 'node:child_process';
+import { Client } from '@notionhq/client';
+import cliProgress from 'cli-progress';
+import { PromisePool } from '@supercharge/promise-pool';
 
 const notion = new Client({
   auth: process.env.NOTION_API_SECRET,
@@ -70,31 +70,34 @@ const getAllPages = async () => {
   return pages;
 };
 
-(async () => {
-  const pages = await getAllPages();
+const pages = await getAllPages();
 
-  const concurrency = parseInt(process.env.CACHE_CONCURRENCY || '1', 10);
+const concurrency = Number.parseInt(process.env.CACHE_CONCURRENCY || '1', 10);
 
-  const progressBar = new cliProgress.SingleBar(
-    { stopOnComplete: true },
-    cliProgress.Presets.shades_classic
-  );
-  progressBar.start(pages.length, 0);
+const progressBar = new cliProgress.SingleBar(
+  { stopOnComplete: true },
+  cliProgress.Presets.shades_classic
+);
+progressBar.start(pages.length, 0);
 
-  await PromisePool.withConcurrency(concurrency)
-    .for(pages)
-    .process(async (page) => {
-      return new Promise((resolve) => {
-        const command = `NX_BRANCH=main npx nx run astro-notion-blog:_fetch-notion-blocks --pageId=${page.id} --lastEditedTime=${page.last_edited_time}`;
-        const options = { timeout: 60000 };
+const errors = [];
+await PromisePool.withConcurrency(concurrency)
+  .for(pages)
+  .process(async (page) => {
+    return new Promise((resolve) => {
+      const command = `NX_BRANCH=main npx nx run astro-notion-blog:_fetch-notion-blocks --pageId=${page.id} --lastEditedTime=${page.last_edited_time}`;
+      const options = { timeout: 60_000 };
 
-        exec(command, options, (err) => {
-          if (err) {
-            console.error(`exec error: ${err}`);
-          }
-          progressBar.increment();
-          return resolve();
-        });
+      exec(command, options, (err) => {
+        if (err) {
+          errors.push(err);
+        }
+        progressBar.increment();
+        return resolve();
       });
     });
-})();
+  });
+
+if (errors.length > 0) {
+  throw new AggregateError(errors, 'Failed to fetch some Notion pages');
+}

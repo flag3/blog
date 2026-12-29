@@ -53,8 +53,24 @@ import type {
   Toggle,
   Video,
 } from '../interfaces'
-import type * as requestParams from './request-params'
-import type * as responses from './responses'
+import type {
+  QueryDataSource,
+  RetrieveBlock,
+  RetrieveBlockChildren,
+  RetrieveDataSource,
+  RetrieveDatabase,
+} from './request-params'
+import type {
+  BlockObject,
+  DataSourceObject,
+  PageObject,
+  QueryDataSourceResponse,
+  RetrieveBlockChildrenResponse,
+  RetrieveBlockResponse,
+  RetrieveDataSourceResponse,
+  RetrieveDatabaseResponse,
+  RichTextObject,
+} from './responses'
 
 const { Client, APIResponseError } = notion
 
@@ -63,35 +79,33 @@ const client = new Client({
   notionVersion: '2026-03-11',
 })
 
-let postsCache: Post[] | null = null
+let postsCache: Array<Post> | null = null
 let dbCache: Database | null = null
 
 const numberOfRetry = 2
 
-export async function getAllPosts(): Promise<Post[]> {
+export async function getAllPosts(): Promise<Array<Post>> {
   if (postsCache !== null) {
-    return Promise.resolve(postsCache)
+    return postsCache
   }
 
   const dbResponse = (await client.databases.retrieve({
     database_id: DATABASE_ID,
-  })) as responses.RetrieveDatabaseResponse
+  })) as RetrieveDatabaseResponse
   if (!dbResponse || dbResponse.in_trash) {
-    console.error(
+    throw new Error(
       'The database either does not exist or is in trash. Please restore it to fetch posts.'
     )
-    return []
   }
 
   const dataSouceId = dbResponse.data_sources?.[0]?.id
   if (!dataSouceId) {
-    console.error(
+    throw new Error(
       'No data source found for the database. Please add a data source to fetch posts.'
     )
-    return []
   }
 
-  const params: requestParams.QueryDataSource = {
+  const params: QueryDataSource = {
     data_source_id: dataSouceId,
     filter: {
       and: [
@@ -118,14 +132,14 @@ export async function getAllPosts(): Promise<Post[]> {
     page_size: 100,
   }
 
-  let results: responses.PageObject[] = []
+  let results: Array<PageObject> = []
   while (true) {
     const res = await retry(
       async (bail) => {
         try {
           return (await client.dataSources.query(
             params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-          )) as responses.QueryDataSourceResponse
+          )) as QueryDataSourceResponse
         } catch (error: unknown) {
           if (error instanceof APIResponseError) {
             if (error.status && error.status >= 400 && error.status < 500) {
@@ -155,12 +169,12 @@ export async function getAllPosts(): Promise<Post[]> {
   return postsCache
 }
 
-export async function getPosts(pageSize = 10): Promise<Post[]> {
+export async function getPosts(pageSize = 10): Promise<Array<Post>> {
   const allPosts = await getAllPosts()
   return allPosts.slice(0, pageSize)
 }
 
-export async function getRankedPosts(pageSize = 10): Promise<Post[]> {
+export async function getRankedPosts(pageSize = 10): Promise<Array<Post>> {
   const allPosts = await getAllPosts()
   return allPosts
     .filter((post) => !!post.Rank)
@@ -188,8 +202,10 @@ export async function getPostByPageId(pageId: string): Promise<Post | null> {
 export async function getPostsByTag(
   tagName: string,
   pageSize = 10
-): Promise<Post[]> {
-  if (!tagName) return []
+): Promise<Array<Post>> {
+  if (!tagName) {
+    return []
+  }
 
   const allPosts = await getAllPosts()
   return allPosts
@@ -198,7 +214,7 @@ export async function getPostsByTag(
 }
 
 // page starts from 1 not 0
-export async function getPostsByPage(page: number): Promise<Post[]> {
+export async function getPostsByPage(page: number): Promise<Array<Post>> {
   if (page < 1) {
     return []
   }
@@ -215,7 +231,7 @@ export async function getPostsByPage(page: number): Promise<Post[]> {
 export async function getPostsByTagAndPage(
   tagName: string,
   page: number
-): Promise<Post[]> {
+): Promise<Array<Post>> {
   if (page < 1) {
     return []
   }
@@ -286,9 +302,7 @@ function _buildCacheFileIndex(): Map<string, string> {
   return index
 }
 
-function _readCachedBlockChildren(
-  blockId: string
-): responses.BlockObject[] | null {
+function _readCachedBlockChildren(blockId: string): Array<BlockObject> | null {
   if (cacheFileIndex === null) {
     cacheFileIndex = _buildCacheFileIndex()
   }
@@ -296,17 +310,19 @@ function _readCachedBlockChildren(
   if (!filePath) {
     return null
   }
-  return JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
-export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
-  let results: responses.BlockObject[] = []
+export async function getAllBlocksByBlockId(
+  blockId: string
+): Promise<Array<Block>> {
+  let results: Array<BlockObject> = []
 
   const cachedResults = _readCachedBlockChildren(blockId)
   if (cachedResults) {
     results = cachedResults
   } else {
-    const params: requestParams.RetrieveBlockChildren = {
+    const params: RetrieveBlockChildren = {
       block_id: blockId,
     }
 
@@ -316,7 +332,7 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
           try {
             return (await client.blocks.children.list(
               params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-            )) as responses.RetrieveBlockChildrenResponse
+            )) as RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
               if (error.status && error.status >= 400 && error.status < 500) {
@@ -409,7 +425,7 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
 }
 
 export async function getBlock(blockId: string): Promise<Block> {
-  const params: requestParams.RetrieveBlock = {
+  const params: RetrieveBlock = {
     block_id: blockId,
   }
 
@@ -418,7 +434,7 @@ export async function getBlock(blockId: string): Promise<Block> {
       try {
         return (await client.blocks.retrieve(
           params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-        )) as responses.RetrieveBlockResponse
+        )) as RetrieveBlockResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
           if (error.status && error.status >= 400 && error.status < 500) {
@@ -436,10 +452,10 @@ export async function getBlock(blockId: string): Promise<Block> {
   return _buildBlock(res)
 }
 
-export async function getAllTags(): Promise<SelectProperty[]> {
+export async function getAllTags(): Promise<Array<SelectProperty>> {
   const allPosts = await getAllPosts()
 
-  const tagNames: string[] = []
+  const tagNames: Array<string> = []
   return allPosts
     .flatMap((post) => post.Tags)
     .reduce((acc, tag) => {
@@ -448,7 +464,7 @@ export async function getAllTags(): Promise<SelectProperty[]> {
         tagNames.push(tag.name)
       }
       return acc
-    }, [] as SelectProperty[])
+    }, [] as Array<SelectProperty>)
     .sort((a: SelectProperty, b: SelectProperty) =>
       a.name.localeCompare(b.name)
     )
@@ -473,19 +489,18 @@ export async function downloadFile(url: URL) {
     if (!res.body) {
       throw new Error('Response body is null')
     }
-  } catch (err) {
-    console.log(err)
-    return Promise.resolve()
+  } catch {
+    return
   }
 
   const baseDir = path.resolve('./public/notion')
-  const dir = path.resolve(baseDir, url.pathname.split('/').slice(-2)[0])
+  const dir = path.resolve(baseDir, url.pathname.split('/').at(-2)!)
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true })
   }
 
   const filename = path.basename(
-    decodeURIComponent(url.pathname.split('/').slice(-1)[0])
+    decodeURIComponent(url.pathname.split('/').at(-1)!)
   )
   if (filename === '.' || filename === '..' || filename.includes('\0')) {
     throw new Error('Unsafe filename')
@@ -506,19 +521,18 @@ export async function downloadFile(url: URL) {
   }
   try {
     return await pipeline(stream, new ExifTransformer(), writeStream)
-  } catch (err) {
-    console.log(err)
+  } catch {
     writeStream.end()
-    return Promise.resolve()
+    return
   }
 }
 
 export async function getDatabase(): Promise<Database> {
   if (dbCache !== null) {
-    return Promise.resolve(dbCache)
+    return dbCache
   }
 
-  const params: requestParams.RetrieveDatabase = {
+  const params: RetrieveDatabase = {
     database_id: DATABASE_ID,
   }
 
@@ -527,7 +541,7 @@ export async function getDatabase(): Promise<Database> {
       try {
         return (await client.databases.retrieve(
           params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-        )) as responses.RetrieveDatabaseResponse
+        )) as RetrieveDatabaseResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
           if (error.status && error.status >= 400 && error.status < 500) {
@@ -571,7 +585,10 @@ export async function getDatabase(): Promise<Database> {
   if (dataSource.cover) {
     cover = {
       Type: dataSource.cover.type,
-      Url: dataSource.cover.external?.url || dataSource.cover?.file?.url || '',
+      Url:
+        ('external' in dataSource.cover && dataSource.cover.external?.url) ||
+        ('file' in dataSource.cover && dataSource.cover.file?.url) ||
+        '',
     }
   }
 
@@ -590,9 +607,9 @@ export async function getDatabase(): Promise<Database> {
 
 export async function _getDataSource(
   data_source_id: string
-): Promise<responses.DataSourceObject> {
-  const params: requestParams.RetrieveDataSource = {
-    data_source_id: data_source_id,
+): Promise<DataSourceObject> {
+  const params: RetrieveDataSource = {
+    data_source_id,
   }
 
   return await retry(
@@ -600,7 +617,7 @@ export async function _getDataSource(
       try {
         return (await client.dataSources.retrieve(
           params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-        )) as responses.RetrieveDataSourceResponse
+        )) as RetrieveDataSourceResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
           if (error.status && error.status >= 400 && error.status < 500) {
@@ -616,7 +633,7 @@ export async function _getDataSource(
   )
 }
 
-function _buildBlock(blockObject: responses.BlockObject): Block {
+function _buildBlock(blockObject: BlockObject): Block {
   const block: Block = {
     Id: blockObject.id,
     Type: blockObject.type,
@@ -911,14 +928,14 @@ function _buildBlock(blockObject: responses.BlockObject): Block {
   return block
 }
 
-async function _getTableRows(blockId: string): Promise<TableRow[]> {
-  let results: responses.BlockObject[] = []
+async function _getTableRows(blockId: string): Promise<Array<TableRow>> {
+  let results: Array<BlockObject> = []
 
   const cachedResults = _readCachedBlockChildren(blockId)
   if (cachedResults) {
     results = cachedResults
   } else {
-    const params: requestParams.RetrieveBlockChildren = {
+    const params: RetrieveBlockChildren = {
       block_id: blockId,
     }
 
@@ -928,7 +945,7 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
           try {
             return (await client.blocks.children.list(
               params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-            )) as responses.RetrieveBlockChildrenResponse
+            )) as RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
               if (error.status && error.status >= 400 && error.status < 500) {
@@ -962,13 +979,15 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
     }
 
     if (blockObject.type === 'table_row' && blockObject.table_row) {
-      const cells: TableCell[] = blockObject.table_row.cells.map((cell) => {
-        const tableCell: TableCell = {
-          RichTexts: cell.map(_buildRichText),
-        }
+      const cells: Array<TableCell> = blockObject.table_row.cells.map(
+        (cell) => {
+          const tableCell: TableCell = {
+            RichTexts: cell.map(_buildRichText),
+          }
 
-        return tableCell
-      })
+          return tableCell
+        }
+      )
 
       tableRow.Cells = cells
     }
@@ -977,14 +996,14 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
   })
 }
 
-async function _getColumns(blockId: string): Promise<Column[]> {
-  let results: responses.BlockObject[] = []
+async function _getColumns(blockId: string): Promise<Array<Column>> {
+  let results: Array<BlockObject> = []
 
   const cachedResults = _readCachedBlockChildren(blockId)
   if (cachedResults) {
     results = cachedResults
   } else {
-    const params: requestParams.RetrieveBlockChildren = {
+    const params: RetrieveBlockChildren = {
       block_id: blockId,
     }
 
@@ -994,7 +1013,7 @@ async function _getColumns(blockId: string): Promise<Column[]> {
           try {
             return (await client.blocks.children.list(
               params as any // oxlint-disable-line @typescript-eslint/no-explicit-any
-            )) as responses.RetrieveBlockChildrenResponse
+            )) as RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
               if (error.status && error.status >= 400 && error.status < 500) {
@@ -1035,7 +1054,7 @@ async function _getColumns(blockId: string): Promise<Column[]> {
   )
 }
 
-async function _getSyncedBlockChildren(block: Block): Promise<Block[]> {
+async function _getSyncedBlockChildren(block: Block): Promise<Array<Block>> {
   let originalBlock: Block = block
   if (
     block.SyncedBlock &&
@@ -1044,8 +1063,7 @@ async function _getSyncedBlockChildren(block: Block): Promise<Block[]> {
   ) {
     try {
       originalBlock = await getBlock(block.SyncedBlock.SyncedFrom.BlockId)
-    } catch (err) {
-      console.log(`Could not retrieve the original synced_block. error: ${err}`)
+    } catch {
       return []
     }
   }
@@ -1054,7 +1072,7 @@ async function _getSyncedBlockChildren(block: Block): Promise<Block[]> {
   return children
 }
 
-function _validPageObject(pageObject: responses.PageObject): boolean {
+function _validPageObject(pageObject: PageObject): boolean {
   const prop = pageObject.properties
   return (
     !!prop.Page.title &&
@@ -1065,7 +1083,7 @@ function _validPageObject(pageObject: responses.PageObject): boolean {
   )
 }
 
-function _buildPost(pageObject: responses.PageObject): Post {
+function _buildPost(pageObject: PageObject): Post {
   const prop = pageObject.properties
 
   let icon: FileObject | Emoji | null = null
@@ -1133,7 +1151,7 @@ function _buildPost(pageObject: responses.PageObject): Post {
   return post
 }
 
-function _buildRichText(richTextObject: responses.RichTextObject): RichText {
+function _buildRichText(richTextObject: RichTextObject): RichText {
   const annotation: Annotation = {
     Bold: richTextObject.annotations.bold,
     Italic: richTextObject.annotations.italic,

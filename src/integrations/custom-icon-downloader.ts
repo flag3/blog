@@ -9,7 +9,7 @@ export default (): AstroIntegration => ({
       const database = await getDatabase()
 
       if (!database.Icon || database.Icon.Type !== 'file') {
-        return Promise.resolve()
+        return
       }
 
       const icon = database.Icon as FileObject
@@ -18,8 +18,7 @@ export default (): AstroIntegration => ({
       try {
         url = new URL(icon.Url)
       } catch {
-        console.log('Invalid Icon image URL: ', icon?.Url)
-        return Promise.resolve()
+        return
       }
 
       return downloadFile(url)

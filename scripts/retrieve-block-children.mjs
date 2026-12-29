@@ -1,6 +1,6 @@
-const fs = require('fs');
-const { setTimeout } = require('timers/promises');
-const { Client } = require('@notionhq/client');
+import fs from 'node:fs';
+import { setTimeout } from 'node:timers/promises';
+import { Client } from '@notionhq/client';
 
 const notion = new Client({
   auth: process.env.NOTION_API_SECRET,
@@ -18,9 +18,9 @@ fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
 
 const retry = (maxRetries, fn) => {
-  return fn().catch(function (err) {
+  return fn().catch((error) => {
     if (maxRetries <= 0) {
-      throw err;
+      throw error;
     }
     return retry(maxRetries - 1, fn);
   });
@@ -55,14 +55,7 @@ const retrieveAndWriteBlockChildren = async (blockId) => {
       block.synced_block.synced_from &&
       block.synced_block.synced_from.block_id
     ) {
-      try {
-        await retrieveAndWriteBlock(block.synced_block.synced_from.block_id);
-      } catch (err) {
-        console.log(
-          `Could not retrieve the original synced_block. error: ${err}`
-        );
-        throw err;
-      }
+      await retrieveAndWriteBlock(block.synced_block.synced_from.block_id);
     } else if (block.has_children) {
       await retrieveAndWriteBlockChildren(block.id);
     }
@@ -85,6 +78,4 @@ const retrieveAndWriteBlock = async (blockId) => {
   }
 };
 
-(async () => {
-  await retrieveAndWriteBlockChildren(pageId);
-})();
+await retrieveAndWriteBlockChildren(pageId);

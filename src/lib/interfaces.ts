@@ -12,7 +12,7 @@ export interface Post {
   Cover: FileObject | null
   Slug: string
   Date: string
-  Tags: SelectProperty[]
+  Tags: Array<SelectProperty>
   Excerpt: string
   FeaturedImage: FileObject | null
   Rank: number
@@ -50,64 +50,64 @@ export interface Block {
 }
 
 export interface Paragraph {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface Heading1 {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
   IsToggleable: boolean
-  Children?: Block[]
+  Children?: Array<Block>
   AnchorId?: string
 }
 
 export interface Heading2 {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
   IsToggleable: boolean
-  Children?: Block[]
+  Children?: Array<Block>
   AnchorId?: string
 }
 
 export interface Heading3 {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
   IsToggleable: boolean
-  Children?: Block[]
+  Children?: Array<Block>
   AnchorId?: string
 }
 
 export interface Heading4 {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
   IsToggleable: boolean
-  Children?: Block[]
+  Children?: Array<Block>
   AnchorId?: string
 }
 
 export interface BulletedListItem {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface NumberedListItem {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface ToDo {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Checked: boolean
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface Image {
-  Caption: RichText[]
+  Caption: Array<RichText>
   Type: string
   File?: FileObject
   External?: External
@@ -116,13 +116,13 @@ export interface Image {
 }
 
 export interface Video {
-  Caption: RichText[]
+  Caption: Array<RichText>
   Type: string
   External?: External
 }
 
 export interface File {
-  Caption: RichText[]
+  Caption: Array<RichText>
   Type: string
   File?: FileObject
   External?: External
@@ -139,15 +139,15 @@ export interface External {
 }
 
 export interface Code {
-  Caption: RichText[]
-  RichTexts: RichText[]
+  Caption: Array<RichText>
+  RichTexts: Array<RichText>
   Language: string
 }
 
 export interface Quote {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface Equation {
@@ -155,15 +155,15 @@ export interface Equation {
 }
 
 export interface Callout {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Icon: FileObject | Emoji | null
   Color: string
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface SyncedBlock {
   SyncedFrom: SyncedFrom | null
-  Children?: Block[]
+  Children?: Array<Block>
 }
 
 export interface SyncedFrom {
@@ -171,9 +171,9 @@ export interface SyncedFrom {
 }
 
 export interface Toggle {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
   Color: string
-  Children: Block[]
+  Children: Array<Block>
 }
 
 export interface Embed {
@@ -181,7 +181,7 @@ export interface Embed {
 }
 
 export interface Bookmark {
-  Caption: RichText[]
+  Caption: Array<RichText>
   Url: string
 }
 
@@ -193,34 +193,34 @@ export interface Table {
   TableWidth: number
   HasColumnHeader: boolean
   HasRowHeader: boolean
-  Rows: TableRow[]
+  Rows: Array<TableRow>
 }
 
 export interface TableRow {
   Id: string
   Type: string
   HasChildren: boolean
-  Cells: TableCell[]
+  Cells: Array<TableCell>
 }
 
 export interface TableCell {
-  RichTexts: RichText[]
+  RichTexts: Array<RichText>
 }
 
 export interface ColumnList {
-  Columns: Column[]
+  Columns: Array<Column>
 }
 
 export interface Column {
   Id: string
   Type: string
   HasChildren: boolean
-  Children: Block[]
+  Children: Array<Block>
 }
 
 export interface List {
   Type: string
-  ListItems: Block[]
+  ListItems: Array<Block>
 }
 
 export interface TableOfContents {

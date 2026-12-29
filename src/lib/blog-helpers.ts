@@ -17,58 +17,46 @@ export const filePath = (url: URL): string => {
 
 export const extractTargetBlocks = (
   blockType: string,
-  blocks: Block[]
-): Block[] => {
+  blocks: Array<Block>
+): Array<Block> => {
   return blocks
-    .reduce((acc: Block[], block) => {
+    .reduce((acc: Array<Block>, block) => {
       if (block.Type === blockType) {
         acc.push(block)
       }
 
       if (block.ColumnList && block.ColumnList.Columns) {
-        acc = acc.concat(
-          _extractTargetBlockFromColums(blockType, block.ColumnList.Columns)
+        acc.push(
+          ..._extractTargetBlockFromColums(blockType, block.ColumnList.Columns)
         )
       } else if (block.BulletedListItem && block.BulletedListItem.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.BulletedListItem.Children)
+        acc.push(
+          ...extractTargetBlocks(blockType, block.BulletedListItem.Children)
         )
       } else if (block.NumberedListItem && block.NumberedListItem.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.NumberedListItem.Children)
+        acc.push(
+          ...extractTargetBlocks(blockType, block.NumberedListItem.Children)
         )
       } else if (block.ToDo && block.ToDo.Children) {
-        acc = acc.concat(extractTargetBlocks(blockType, block.ToDo.Children))
+        acc.push(...extractTargetBlocks(blockType, block.ToDo.Children))
       } else if (block.SyncedBlock && block.SyncedBlock.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.SyncedBlock.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.SyncedBlock.Children))
       } else if (block.Toggle && block.Toggle.Children) {
-        acc = acc.concat(extractTargetBlocks(blockType, block.Toggle.Children))
+        acc.push(...extractTargetBlocks(blockType, block.Toggle.Children))
       } else if (block.Paragraph && block.Paragraph.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.Paragraph.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.Paragraph.Children))
       } else if (block.Heading1 && block.Heading1.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.Heading1.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.Heading1.Children))
       } else if (block.Heading2 && block.Heading2.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.Heading2.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.Heading2.Children))
       } else if (block.Heading3 && block.Heading3.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.Heading3.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.Heading3.Children))
       } else if (block.Heading4 && block.Heading4.Children) {
-        acc = acc.concat(
-          extractTargetBlocks(blockType, block.Heading4.Children)
-        )
+        acc.push(...extractTargetBlocks(blockType, block.Heading4.Children))
       } else if (block.Quote && block.Quote.Children) {
-        acc = acc.concat(extractTargetBlocks(blockType, block.Quote.Children))
+        acc.push(...extractTargetBlocks(blockType, block.Quote.Children))
       } else if (block.Callout && block.Callout.Children) {
-        acc = acc.concat(extractTargetBlocks(blockType, block.Callout.Children))
+        acc.push(...extractTargetBlocks(blockType, block.Callout.Children))
       }
 
       return acc
@@ -78,7 +66,7 @@ export const extractTargetBlocks = (
 
 const HEADING_TYPES = ['heading_1', 'heading_2', 'heading_3', 'heading_4']
 
-const _getChildBlocks = (block: Block): Block[] => {
+const _getChildBlocks = (block: Block): Array<Block> => {
   if (block.ColumnList && block.ColumnList.Columns) {
     return block.ColumnList.Columns.flatMap((column) => column.Children || [])
   }
@@ -99,14 +87,14 @@ const _getChildBlocks = (block: Block): Block[] => {
   )
 }
 
-export const extractHeadings = (blocks: Block[]): Block[] => {
+export const extractHeadings = (blocks: Array<Block>): Array<Block> => {
   return blocks.flatMap((block) => {
     const self = HEADING_TYPES.includes(block.Type) ? [block] : []
     return self.concat(extractHeadings(_getChildBlocks(block)))
   })
 }
 
-export const assignHeadingAnchorIds = (headings: Block[]): void => {
+export const assignHeadingAnchorIds = (headings: Array<Block>): void => {
   const counts: { [key: string]: number } = {}
   headings.forEach((block) => {
     const heading =
@@ -123,12 +111,12 @@ export const assignHeadingAnchorIds = (headings: Block[]): void => {
 
 const _extractTargetBlockFromColums = (
   blockType: string,
-  columns: Column[]
-): Block[] => {
+  columns: Array<Column>
+): Array<Block> => {
   return columns
-    .reduce((acc: Block[], column) => {
+    .reduce((acc: Array<Block>, column) => {
       if (column.Children) {
-        acc = acc.concat(extractTargetBlocks(blockType, column.Children))
+        acc.push(...extractTargetBlocks(blockType, column.Children))
       }
       return acc
     }, [])
@@ -136,9 +124,9 @@ const _extractTargetBlockFromColums = (
 }
 
 export const buildURLToHTMLMap = async (
-  urls: URL[]
+  urls: Array<URL>
 ): Promise<{ [key: string]: string }> => {
-  const htmls: string[] = await Promise.all(
+  const htmls: Array<string> = await Promise.all(
     urls.map(async (url: URL) => {
       const controller = new AbortController()
       const timeout = setTimeout(() => {
@@ -149,10 +137,7 @@ export const buildURLToHTMLMap = async (
         .then((res) => {
           return res.text()
         })
-        .catch(() => {
-          console.log('Request was aborted')
-          return ''
-        })
+        .catch(() => '')
         .finally(() => {
           clearTimeout(timeout)
         })
@@ -206,7 +191,7 @@ export const getDateStr = (date: string) => {
     // Consider timezone
     const elements = date.split('T')[1].split(/([+-])/)
     if (elements.length > 1) {
-      const diff = parseInt(`${elements[1]}${elements[2]}`, 10)
+      const diff = Number.parseInt(`${elements[1]}${elements[2]}`, 10)
       dt.setHours(dt.getHours() + diff)
     }
   }
@@ -342,7 +327,9 @@ export const isYouTubeURL = (url: URL): boolean => {
 // - https://www.youtube.com/embed/0zM3nApSvMg?rel=0
 // - https://youtube.com/live/uOLwqWlpKbA
 export const parseYouTubeVideoId = (url: URL): string => {
-  if (!isYouTubeURL(url)) return ''
+  if (!isYouTubeURL(url)) {
+    return ''
+  }
 
   if (url.hostname === 'youtu.be') {
     return url.pathname.split('/')[1]
@@ -351,7 +338,9 @@ export const parseYouTubeVideoId = (url: URL): string => {
   } else {
     const elements = url.pathname.split('/')
 
-    if (elements.length < 2) return ''
+    if (elements.length < 2) {
+      return ''
+    }
 
     if (
       elements[1] === 'v' ||

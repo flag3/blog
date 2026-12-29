@@ -2,7 +2,7 @@
 // https://developers.notion.com/reference/query-a-data-source
 export interface QueryDataSourceResponse {
   object: string
-  results: PageObject[]
+  results: Array<PageObject>
   next_cursor: null | string
   has_more: boolean
   type: string
@@ -25,7 +25,7 @@ export type RetrieveBlockResponse = BlockObject
 // https://developers.notion.com/reference/get-block-children
 export interface RetrieveBlockChildrenResponse {
   object: string
-  results: BlockObject[]
+  results: Array<BlockObject>
   next_cursor: null | string
   has_more: boolean
   type: string
@@ -132,9 +132,9 @@ interface DatabaseObject {
   created_by: UserObject
   last_edited_time: string
   last_edited_by: UserObject
-  data_sources: DataSourceObject[]
-  title: RichTextObject[]
-  description: RichTextObject[]
+  data_sources: Array<DataSourceObject>
+  title: Array<RichTextObject>
+  description: Array<RichTextObject>
   icon: FileObject | Emoji | null
   cover: FileObject
   parent: Parent
@@ -153,8 +153,8 @@ export interface DataSourceObject {
   created_by: UserObject
   last_edited_time: string
   last_edited_by: UserObject
-  title: RichTextObject[]
-  description: RichTextObject[]
+  title: Array<RichTextObject>
+  description: Array<RichTextObject>
   icon: FileObject | Emoji | null
   cover: FileObject | Emoji | null
   properties: DataSourceProperties
@@ -200,7 +200,7 @@ interface NumberConfiguration {
 }
 
 interface SelectConfiguration {
-  options: SelectOptionObject[]
+  options: Array<SelectOptionObject>
 }
 
 interface SelectOptionObject {
@@ -210,8 +210,8 @@ interface SelectOptionObject {
 }
 
 interface StatusConfiguration {
-  options: StatusOptionObject[]
-  groups: StatusGroupObject[]
+  options: Array<StatusOptionObject>
+  groups: Array<StatusGroupObject>
 }
 
 interface StatusOptionObject {
@@ -224,7 +224,7 @@ interface StatusGroupObject {
   name: string
   id: string
   color: string
-  option_ids: string[]
+  option_ids: Array<string>
 }
 
 interface FormulaConfiguration {
@@ -277,18 +277,18 @@ interface PageProperty {
   id: string
   type: string
 
-  title?: RichTextObject[]
-  rich_text?: RichTextObject[]
+  title?: Array<RichTextObject>
+  rich_text?: Array<RichTextObject>
   number?: number
   select?: SelectProperty
   status?: StatusProperty
-  multi_select?: SelectProperty[]
+  multi_select?: Array<SelectProperty>
   date?: DateProperty
   formula?: FormulaProperty
-  relation?: RelationProperty[]
+  relation?: Array<RelationProperty>
   rollup?: RollupProperty
-  people?: UserObject[]
-  files?: FileObject[]
+  people?: Array<UserObject>
+  files?: Array<FileObject>
   checkbox?: boolean
   url?: string
   email?: string
@@ -331,7 +331,7 @@ interface RollupProperty {
   number?: number
   string?: string
   date?: DateProperty
-  results?: string[]
+  results?: Array<string>
 }
 
 // Block object
@@ -381,52 +381,52 @@ export interface BlockObject {
 }
 
 interface Paragraph {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface Heading {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   color: string
   is_toggleable: boolean
 }
 
 interface Callout {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   icon: FileObject | Emoji
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface Quote {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface ListItem {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface ToDo {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   checked: boolean
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface Toggle {
-  rich_text: RichTextObject[]
+  rich_text: Array<RichTextObject>
   color: string
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface Code {
-  rich_text: RichTextObject[]
-  caption?: RichTextObject[]
+  rich_text: Array<RichTextObject>
+  caption?: Array<RichTextObject>
   language: string
 }
 
@@ -443,12 +443,12 @@ interface Embed {
 }
 
 interface FileBlock extends FileObject {
-  caption?: RichTextObject[]
+  caption?: Array<RichTextObject>
 }
 
 interface Bookmark {
   url: string
-  caption?: RichTextObject[]
+  caption?: Array<RichTextObject>
 }
 
 interface TableOfContents {
@@ -456,8 +456,8 @@ interface TableOfContents {
 }
 
 interface Template {
-  rich_text: RichTextObject[]
-  children?: BlockObject[]
+  rich_text: Array<RichTextObject>
+  children?: Array<BlockObject>
 }
 
 interface LinkToPage {
@@ -468,7 +468,7 @@ interface LinkToPage {
 
 interface SyncedBlock {
   synced_from: null | SyncedFrom
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface SyncedFrom {
@@ -480,9 +480,9 @@ interface Table {
   table_width: number
   has_column_header: boolean
   has_row_header: boolean
-  children?: BlockObject[]
+  children?: Array<BlockObject>
 }
 
 interface TableRow {
-  cells: RichTextObject[][]
+  cells: Array<Array<RichTextObject>>
 }

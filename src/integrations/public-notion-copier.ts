@@ -1,6 +1,6 @@
 import fs from 'node:fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 
 const copyFiles = (src: string, dest: string) => {
@@ -34,7 +34,6 @@ export default (): AstroIntegration => ({
       }
 
       copyFiles('public/notion', outDir)
-      console.log('Finished copying notion files to root!')
     },
   },
 })
