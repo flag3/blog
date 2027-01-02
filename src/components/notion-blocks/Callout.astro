@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import { snakeToKebab } from '../../lib/style-helpers.ts'
 import RichText from './RichText.astro'
 import NotionBlocks from '../NotionBlocks.astro'
@@ -10,24 +10,25 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+const callout = block.Callout!
 ---
 
-<div class={`callout ${snakeToKebab(block.Callout.Color)}`}>
-  {block.Callout.Icon && (
+<div class={`callout ${snakeToKebab(callout.Color)}`}>
+  {callout.Icon && (
     <div class="icon">
-      {block.Callout.Icon.Type === 'emoji' ? (
-        block.Callout.Icon.Emoji
-      ) : block.Callout.Icon.Type === 'external' ? (
-        <img src={block.Callout.Icon.Url} alt="Icon in a callout block" />
+      {callout.Icon.Type === 'emoji' ? (
+        callout.Icon.Emoji
+      ) : callout.Icon.Type === 'external' ? (
+        <img src={callout.Icon.Url} alt="Icon in a callout block" />
       ) : null}
     </div>
   )}
   <div>
-    {block.Callout.RichTexts.map((richText: interfaces.RichText) => (
+    {callout.RichTexts.map((richText: interfaces.RichText) => (
       <RichText richText={richText} />
     ))}
-    {block.Callout.Children && (
-      <NotionBlocks blocks={block.Callout.Children} headings={headings} />
+    {callout.Children && (
+      <NotionBlocks blocks={callout.Children} headings={headings} />
     )}
   </div>
 </div>

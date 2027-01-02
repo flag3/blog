@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import {
   isTweetURL,
   isTikTokURL,
@@ -23,9 +23,9 @@ export interface Props {
 
 const { block, urlMap } = Astro.props
 
-let url: URL
+let url: URL | undefined
 try {
-  url = new URL(block.Embed.Url)
+  url = new URL(block.Embed!.Url)
 } catch (err) {
   console.log(err)
 }

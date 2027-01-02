@@ -1,17 +1,18 @@
 ---
 import katex from 'katex'
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 
 export interface Props {
   block: interfaces.Block
 }
 
 const { block } = Astro.props
+const equation = block.Equation!
 ---
 
 <div
   class="equation"
-  set:html={katex.renderToString(block.Equation.Expression, {
+  set:html={katex.renderToString(equation.Expression, {
     throwOnError: false,
   })}
 />

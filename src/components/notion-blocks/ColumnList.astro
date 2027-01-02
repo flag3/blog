@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import NotionBlocks from '../NotionBlocks.astro'
 
 export interface Props {
@@ -8,10 +8,11 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+const columnList = block.ColumnList!
 ---
 
 <div class="column-list">
-  {block.ColumnList.Columns.map((column: interfaces.Column) => (
+  {columnList.Columns.map((column: interfaces.Column) => (
     <div>
       <NotionBlocks blocks={column.Children} headings={headings} />
     </div>

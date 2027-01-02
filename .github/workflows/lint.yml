@@ -31,3 +31,6 @@ jobs:
 
       - name: Run lint
         run: pnpm run lint
+
+      - name: Run astro check
+        run: pnpm astro check

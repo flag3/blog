@@ -1,6 +1,6 @@
 ---
 import NotionBlocks from '../NotionBlocks.astro'
-import * as interfaces from '../../lib/interfaces'
+import type * as interfaces from '../../lib/interfaces'
 
 export interface Props {
   block: interfaces.Block
@@ -8,6 +8,7 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+const syncedBlock = block.SyncedBlock!
 ---
 
-<NotionBlocks blocks={block.SyncedBlock.Children} headings={headings} />
+<NotionBlocks blocks={syncedBlock.Children ?? []} headings={headings} />

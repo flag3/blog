@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import { buildHeadingId } from '../../lib/blog-helpers.ts'
 import { snakeToKebab } from '../../lib/style-helpers.ts'
 import '../../styles/notion-color.css'
@@ -10,15 +10,15 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+const tableOfContents = block.TableOfContents!
 ---
 
 <div class="table-of-contents">
   {headings.map((headingBlock: interfaces.Block) => {
-    const heading =
-      headingBlock.Heading1 ||
+    const heading = (headingBlock.Heading1 ||
       headingBlock.Heading2 ||
       headingBlock.Heading3 ||
-      headingBlock.Heading4
+      headingBlock.Heading4)!
 
     let indentClass = ''
     if (headingBlock.Type === 'heading_2') {
@@ -33,7 +33,7 @@ const { block, headings } = Astro.props
       <a
         href={`#${buildHeadingId(heading)}`}
         class={`table-of-contents ${snakeToKebab(
-          block.TableOfContents.Color
+          tableOfContents.Color
         )} ${indentClass}`}
       >
         {heading.RichTexts.map(

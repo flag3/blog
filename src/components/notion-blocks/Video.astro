@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import { isYouTubeURL, parseYouTubeVideoId } from '../../lib/blog-helpers.ts'
 import Caption from './Caption.astro'
 
@@ -8,10 +8,11 @@ export interface Props {
 }
 
 const { block } = Astro.props
+const video = block.Video!
 
-let url: URL
+let url: URL | undefined
 try {
-  url = new URL(block.Video.External?.Url)
+  url = new URL(video.External?.Url ?? '')
 } catch (err) {
   console.log(err)
 }
@@ -19,11 +20,10 @@ try {
 
 <div class="video">
   <div>
-    {isYouTubeURL(url) && (
+    {url && isYouTubeURL(url) && (
       <iframe
         src={`https://www.youtube.com/embed/${parseYouTubeVideoId(url)}`}
         title="YouTube video player"
-        frameborder="0"
         allow="
           accelerometer;
           autoplay;
@@ -37,7 +37,7 @@ try {
       />
     )}
   </div>
-  <Caption richTexts={block.Video.Caption} />
+  <Caption richTexts={video.Caption} />
 </div>
 
 <style>
@@ -47,6 +47,7 @@ try {
   .video div:first-child iframe {
     width: 100%;
     height: 340px;
+    border: 0;
   }
   @media (max-width: 640px) {
     .video div:first-child iframe {

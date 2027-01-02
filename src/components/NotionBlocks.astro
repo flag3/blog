@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../lib/interfaces.ts'
+import type * as interfaces from '../lib/interfaces.ts'
 import {
   isTweetURL,
   isAmazonURL,
@@ -34,9 +34,9 @@ import LinkToPage from './notion-blocks/LinkToPage.astro'
 
 export interface Props {
   blocks: interfaces.Block[]
-  isRoot: boolean
-  level: number
-  headings: interfaces.Block[]
+  isRoot?: boolean
+  level?: number
+  headings?: interfaces.Block[]
 }
 
 const {
@@ -46,50 +46,28 @@ const {
   headings: rawHeadings = [],
 } = Astro.props
 
-const blocks = rawBlocks.reduce((arr, block: interfaces.Block, i: number) => {
-  const isBulletedListItem = block.Type === 'bulleted_list_item'
-  const isNumberedListItem = block.Type === 'numbered_list_item'
-  const isToDo = block.Type === 'to_do'
+const LIST_TYPES: Record<string, string> = {
+  bulleted_list_item: 'bulleted_list',
+  numbered_list_item: 'numbered_list',
+  to_do: 'to_do_list',
+}
 
-  if (!isBulletedListItem && !isNumberedListItem && !isToDo) {
-    return arr.concat(block)
-  }
-
-  let listType = ''
-  if (isBulletedListItem) {
-    listType = 'bulleted_list'
-  } else if (isNumberedListItem) {
-    listType = 'numbered_list'
-  } else {
-    listType = 'to_do_list'
-  }
-
-  if (i === 0) {
-    const list: interfaces.List = {
-      Type: listType,
-      ListItems: [block],
+const blocks = rawBlocks.reduce<Array<interfaces.Block | interfaces.List>>(
+  (arr, block) => {
+    const listType = LIST_TYPES[block.Type]
+    if (!listType) {
+      return arr.concat(block)
     }
-    return arr.concat(list)
-  }
 
-  const prevList = arr[arr.length - 1]
-
-  if (
-    (isBulletedListItem && prevList.Type !== 'bulleted_list') ||
-    (isNumberedListItem && prevList.Type !== 'numbered_list') ||
-    (isToDo && prevList.Type !== 'to_do_list')
-  ) {
-    const list: interfaces.List = {
-      Type: listType,
-      ListItems: [block],
+    const prev = arr.at(-1)
+    if (prev && 'ListItems' in prev && prev.Type === listType) {
+      prev.ListItems.push(block)
+      return arr
     }
-    return arr.concat(list)
-  }
-
-  prevList.ListItems.push(block)
-
-  return arr
-}, [])
+    return arr.concat({ Type: listType, ListItems: [block] })
+  },
+  []
+)
 
 let headings = rawHeadings
 if (isRoot) {
@@ -97,27 +75,36 @@ if (isRoot) {
   assignHeadingAnchorIds(headings)
 }
 
-const bookmarkURLs = blocks
-  .filter((b: interfaces.Block) =>
-    ['bookmark', 'link_preview', 'embed'].includes(b.Type)
-  )
-  .map((b: interfaces.Block) => {
-    const urlString = (b.Bookmark || b.LinkPreview || b.Embed).Url
-
-    let url: URL
+const bookmarkURLs = rawBlocks
+  .filter((b) => ['bookmark', 'link_preview', 'embed'].includes(b.Type))
+  .flatMap((b) => {
     try {
-      url = new URL(urlString)
+      return [new URL((b.Bookmark || b.LinkPreview || b.Embed)!.Url)]
     } catch (err) {
       console.log(err)
+      return []
     }
-    return url
   })
-  .filter((url: URL) => url && !isTweetURL(url) && !isAmazonURL(url))
+  .filter((url) => !isTweetURL(url) && !isAmazonURL(url))
 
 const bookmarkURLMap = await buildURLToHTMLMap(bookmarkURLs)
 ---
 
-{blocks.map((block: interfaces.Block) => {
+{blocks.map((block) => {
+  if ('ListItems' in block) {
+    switch (block.Type) {
+      case 'bulleted_list':
+        return <BulletedListItems block={block} headings={headings} />
+      case 'numbered_list':
+        return (
+          <NumberedListItems block={block} level={level} headings={headings} />
+        )
+      case 'to_do_list':
+        return <ToDo block={block} headings={headings} />
+    }
+    return null
+  }
+
   switch (block.Type) {
     case 'paragraph':
       return <Paragraph block={block} headings={headings} />
@@ -154,14 +141,6 @@ const bookmarkURLMap = await buildURLToHTMLMap(bookmarkURLs)
       return <Table block={block} />
     case 'column_list':
       return <ColumnList block={block} headings={headings} />
-    case 'bulleted_list':
-      return <BulletedListItems block={block} headings={headings} />
-    case 'numbered_list':
-      return (
-        <NumberedListItems block={block} level={level} headings={headings} />
-      )
-    case 'to_do_list':
-      return <ToDo block={block} headings={headings} />
     case 'synced_block':
       return <SyncedBlock block={block} headings={headings} />
     case 'toggle':

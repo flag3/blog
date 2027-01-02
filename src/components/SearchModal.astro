@@ -101,13 +101,28 @@
 </style>
 
 <script>
+  interface FeedItem {
+    title: string
+    link: string
+    description?: string
+    pubDate: string
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
-    let feedItems = []
+    const container = document.querySelector<HTMLElement>(
+      '.search-modal-container'
+    )!
+    const input = container.querySelector<HTMLInputElement>(
+      '.search-prompt input'
+    )!
+    const ul = container.querySelector<HTMLElement>('.search-result ul')!
+    const feedItems: Array<FeedItem> = []
     let fetched = false
+    let isComposing = false
 
     async function openModal() {
-      document.querySelector('.search-modal-container').style.display = 'block'
-      document.querySelector('.search-prompt input').focus()
+      container.style.display = 'block'
+      input.focus()
 
       if (!fetched) {
         await fetchRSS()
@@ -116,21 +131,23 @@
     }
 
     function closeModal() {
-      document.querySelector('.search-modal-container').style.display = 'none'
+      container.style.display = 'none'
     }
 
-    function handleKeydown(event) {
-      if (event.keyCode === 13) {
-        // Enter
+    function handleKeydown(event: KeyboardEvent) {
+      if (container.style.display !== 'block') {
+        return
+      }
+
+      if (isComposing) {
+        searchAndRender()
+      } else if (event.key === 'Enter') {
         select()
-      } else if (event.keyCode === 27) {
-        // ESC
+      } else if (event.key === 'Escape') {
         closeModal()
-      } else if (event.keyCode === 38) {
-        // Up
+      } else if (event.key === 'ArrowUp') {
         selectUp(event)
-      } else if (event.keyCode === 40) {
-        // Down
+      } else if (event.key === 'ArrowDown') {
         selectDown(event)
       } else {
         searchAndRender()
@@ -138,8 +155,7 @@
     }
 
     function select() {
-      const a = document.querySelector('.search-result ul > li.selected a')
-      a.click()
+      ul.querySelector<HTMLElement>('li.selected a')?.click()
     }
 
     function selectFirst() {
@@ -149,10 +165,9 @@
       }
     }
 
-    function selectUp(event) {
+    function selectUp(event: KeyboardEvent) {
       event.preventDefault()
 
-      const ul = document.querySelector('.search-result ul')
       const selected = ul.querySelector('.selected')
       if (selected) {
         selected.classList.remove('selected')
@@ -160,17 +175,16 @@
         if (selected.previousElementSibling) {
           selected.previousElementSibling.classList.add('selected')
         } else {
-          ul.lastElementChild.classList.add('selected')
+          ul.lastElementChild?.classList.add('selected')
         }
       } else {
-        ul.lastElementChild.classList.add('selected')
+        ul.lastElementChild?.classList.add('selected')
       }
     }
 
-    function selectDown(event) {
+    function selectDown(event: KeyboardEvent) {
       event.preventDefault()
 
-      const ul = document.querySelector('.search-result ul')
       const selected = ul.querySelector('.selected')
       if (selected) {
         selected.classList.remove('selected')
@@ -178,22 +192,22 @@
         if (selected.nextElementSibling) {
           selected.nextElementSibling.classList.add('selected')
         } else {
-          ul.firstElementChild.classList.add('selected')
+          ul.firstElementChild?.classList.add('selected')
         }
       } else {
-        ul.firstElementChild.classList.add('selected')
+        ul.firstElementChild?.classList.add('selected')
       }
     }
 
-    function handleMouseover(event) {
-      Array.from(event.target.closest('ul').children).forEach((element) => {
+    function highlight(li: HTMLElement) {
+      Array.from(ul.children).forEach((element) => {
         element.classList.remove('selected')
       })
-      event.target.closest('li').classList.add('selected')
+      li.classList.add('selected')
     }
 
     function searchAndRender() {
-      const text = document.querySelector('.search-prompt input').value.trim()
+      const text = input.value.trim()
 
       if (text !== '') {
         const results = search(text)
@@ -205,8 +219,8 @@
       selectFirst()
     }
 
-    function search(query) {
-      const results = []
+    function search(query: string) {
+      const results: Array<FeedItem> = []
       feedItems.forEach((item) => {
         if (item.title.includes(query) || item?.description?.includes(query)) {
           results.push(item)
@@ -215,8 +229,7 @@
       return results
     }
 
-    function renderResults(results) {
-      const ul = document.querySelector('.search-result ul')
+    function renderResults(results: Array<FeedItem>) {
       ul.innerHTML = ''
 
       results.forEach((item) => {
@@ -228,10 +241,10 @@
         title.classList.add('search-result-title')
         title.textContent = item.title
         description.classList.add('search-result-description')
-        description.textContent = item.description
+        description.textContent = item.description ?? ''
         a.href = item.link
 
-        li.addEventListener('mouseover', handleMouseover)
+        li.addEventListener('mouseover', () => highlight(li))
 
         a.appendChild(title)
         a.appendChild(description)
@@ -282,5 +295,15 @@
       .getElementsByClassName('overlay')[0]
       .addEventListener('click', closeModal)
     document.addEventListener('keydown', handleKeydown)
+
+    // Keys pressed while converting Japanese text belong to the IME. Safari
+    // fires compositionend before the keydown of the confirming Enter, so the
+    // composition is treated as finished on keyup, not on compositionend.
+    input.addEventListener('compositionstart', () => {
+      isComposing = true
+    })
+    document.addEventListener('keyup', (event) => {
+      isComposing = event.isComposing
+    })
   })
 </script>

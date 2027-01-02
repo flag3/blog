@@ -4,7 +4,7 @@ import { getPageLink } from '../lib/blog-helpers.ts'
 export interface Props {
   currentPage: number
   numberOfPages: number
-  tag: string
+  tag?: string
 }
 
 const { currentPage, numberOfPages, tag = '' } = Astro.props
@@ -23,15 +23,21 @@ for (let i = startPage; i <= endPage; i++) {
 ---
 
 <div class="pagination">
-  <a href={getPageLink(1, tag)} class={isFirstPage && 'inactive'}>
+  <a href={getPageLink(1, tag)} class={isFirstPage ? 'inactive' : undefined}>
     &lt;&lt;
   </a>
   {pages.map((p: number) => (
-    <a href={getPageLink(p, tag)} class={p === currentPage && 'inactive'}>
+    <a
+      href={getPageLink(p, tag)}
+      class={p === currentPage ? 'inactive' : undefined}
+    >
       {p}
     </a>
   ))}
-  <a href={getPageLink(numberOfPages, tag)} class={isLastPage && 'inactive'}>
+  <a
+    href={getPageLink(numberOfPages, tag)}
+    class={isLastPage ? 'inactive' : undefined}
+  >
     &gt;&gt;
   </a>
 </div>

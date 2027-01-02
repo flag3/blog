@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces.ts'
+import type * as interfaces from '../../lib/interfaces.ts'
 import { snakeToKebab } from '../../lib/style-helpers.ts'
 import RichText from './RichText.astro'
 import NotionBlocks from '../NotionBlocks.astro'
@@ -11,14 +11,15 @@ export interface Props {
 }
 
 const { block, headings } = Astro.props
+const quote = block.Quote!
 ---
 
-<blockquote class={snakeToKebab(block.Quote.Color)}>
-  {block.Quote.RichTexts.map((richText: interfaces.RichText) => (
+<blockquote class={snakeToKebab(quote.Color)}>
+  {quote.RichTexts.map((richText: interfaces.RichText) => (
     <RichText richText={richText} />
   ))}
-  {block.Quote.Children && (
-    <NotionBlocks blocks={block.Quote.Children} headings={headings} />
+  {quote.Children && (
+    <NotionBlocks blocks={quote.Children} headings={headings} />
   )}
 </blockquote>
 

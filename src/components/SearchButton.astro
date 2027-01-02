@@ -36,10 +36,10 @@ import { Icon } from 'astro-icon/components'
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    function handleKeydown(event) {
-      if (event.keyCode === 75 && event.metaKey) {
+    function handleKeydown(event: KeyboardEvent) {
+      if (event.metaKey && event.key.toLowerCase() === 'k') {
         // Ctrl+K or Cmd+K
-        document.querySelector('.open-search-modal').click()
+        document.querySelector<HTMLElement>('.open-search-modal')?.click()
       }
     }
 

@@ -1,5 +1,5 @@
 ---
-import * as interfaces from '../../lib/interfaces'
+import type * as interfaces from '../../lib/interfaces'
 import { filePath } from '../../lib/blog-helpers'
 import Caption from './Caption.astro'
 
@@ -8,22 +8,25 @@ export interface Props {
 }
 
 const { block } = Astro.props
+const file = block.File!
 
-let url: URL
+let url: URL | undefined
 try {
-  url = new URL(block.File?.External?.Url || block.File?.File?.Url)
+  url = new URL(file.External?.Url || file.File?.Url || '')
 } catch (err) {
   console.error(`Invalid file URL. error: ${err}`)
 }
 
-const filename = decodeURIComponent(url.pathname.split('/').slice(-1)[0])
+const filename = url
+  ? decodeURIComponent(url.pathname.split('/').slice(-1)[0])
+  : ''
 ---
 
 <div class="file">
   <div>
     {url && (
       <a
-        href={block.File.External ? url.String() : filePath(url)}
+        href={file.External ? url.toString() : filePath(url)}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -35,7 +38,7 @@ const filename = decodeURIComponent(url.pathname.split('/').slice(-1)[0])
       </a>
     )}
   </div>
-  <Caption richTexts={block.File.Caption} />
+  <Caption richTexts={file.Caption} />
 </div>
 
 <style>

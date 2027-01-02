@@ -584,7 +584,7 @@ export async function getDatabase(): Promise<Database> {
   let cover: FileObject | null = null
   if (dataSource.cover) {
     cover = {
-      Type: dataSource.cover.type,
+      Type: dataSource.cover.type === 'file' ? 'file' : 'external',
       Url:
         ('external' in dataSource.cover && dataSource.cover.external?.url) ||
         ('file' in dataSource.cover && dataSource.cover.file?.url) ||
@@ -1107,7 +1107,7 @@ function _buildPost(pageObject: PageObject): Post {
   let cover: FileObject | null = null
   if (pageObject.cover) {
     cover = {
-      Type: pageObject.cover.type,
+      Type: pageObject.cover.type === 'file' ? 'file' : 'external',
       Url: pageObject.cover.external?.url || '',
     }
   }
@@ -1116,12 +1116,12 @@ function _buildPost(pageObject: PageObject): Post {
   if (prop.FeaturedImage.files && prop.FeaturedImage.files.length > 0) {
     if (prop.FeaturedImage.files[0].external) {
       featuredImage = {
-        Type: prop.FeaturedImage.type,
+        Type: 'external',
         Url: prop.FeaturedImage.files[0].external.url,
       }
     } else if (prop.FeaturedImage.files[0].file) {
       featuredImage = {
-        Type: prop.FeaturedImage.type,
+        Type: 'file',
         Url: prop.FeaturedImage.files[0].file.url,
         ExpiryTime: prop.FeaturedImage.files[0].file.expiry_time,
       }

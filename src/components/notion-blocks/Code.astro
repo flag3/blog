@@ -13,7 +13,7 @@ import 'prismjs/components/prism-ruby'
 import 'prismjs/components/prism-sql'
 import 'prismjs/components/prism-typescript'
 import 'prismjs/components/prism-yaml'
-import * as interfaces from '../../lib/interfaces'
+import type * as interfaces from '../../lib/interfaces'
 import Caption from './Caption.astro'
 
 export interface Props {
@@ -21,11 +21,12 @@ export interface Props {
 }
 
 const { block } = Astro.props
+const codeBlock = block.Code!
 
-const code = block.Code.RichTexts.map(
-  (richText: interfaces.RichText) => richText.Text.Content
+const code = codeBlock.RichTexts.map(
+  (richText: interfaces.RichText) => richText.Text?.Content
 ).join('')
-const language = block.Code.Language.toLowerCase()
+const language = codeBlock.Language.toLowerCase()
 const grammer =
   Prism.languages[language.toLowerCase()] || Prism.languages.javascript
 ---
@@ -48,7 +49,7 @@ const grammer =
       )
     }
   </div>
-  <Caption richTexts={block.Code.Caption} />
+  <Caption richTexts={codeBlock.Caption} />
 </div>
 
 <script>
@@ -57,19 +58,17 @@ const grammer =
 </script>
 
 <script>
-  document.querySelectorAll('button.copy').forEach((button) => {
-    button.addEventListener('click', (ev) => {
-      navigator.clipboard
-        .writeText(ev.target.getAttribute('data-code'))
-        .then(() => {
-          const originalText = ev.target.innerText
+  document.querySelectorAll<HTMLElement>('button.copy').forEach((button) => {
+    button.addEventListener('click', () => {
+      navigator.clipboard.writeText(button.dataset.code ?? '').then(() => {
+        const originalText = button.innerText
 
-          ev.target.innerText = ev.target.getAttribute('data-done-text')
+        button.innerText = button.dataset.doneText ?? ''
 
-          setTimeout(() => {
-            ev.target.innerText = originalText
-          }, 3000)
-        })
+        setTimeout(() => {
+          button.innerText = originalText
+        }, 3000)
+      })
     })
   })
 </script>
